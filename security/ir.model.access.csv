@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_payment_authorize_net_user,payment.authorize.net.user,model_payment_authorize_net,base.group_user,1,1,1,0
+access_payment_authorize_net_manager,payment.authorize.net.manager,model_payment_authorize_net,account.group_account_manager,1,1,1,1
+access_payment_authorize_net_settings_user,payment.authorize.net.settings.user,model_payment_authorize_net_settings,base.group_user,1,0,0,0
+access_payment_authorize_net_settings_manager,payment.authorize.net.settings.manager,model_payment_authorize_net_settings,account.group_account_manager,1,1,1,1
+access_payment_authorize_net_wizard_user,payment.authorize.net.wizard.user,model_payment_authorize_net_wizard,base.group_user,1,1,1,0
+access_payment_authorize_net_wizard_manager,payment.authorize.net.wizard.manager,model_payment_authorize_net_wizard,account.group_account_manager,1,1,1,1

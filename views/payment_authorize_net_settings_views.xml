@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        
+        <!-- Settings Form View -->
+        <record id="view_payment_authorize_net_settings_form" model="ir.ui.view">
+            <field name="name">payment.authorize.net.settings.form</field>
+            <field name="model">payment.authorize.net.settings</field>
+            <field name="arch" type="xml">
+                <form string="Authorize.Net Settings">
+                    <header>
+                        <button name="action_test_connection" string="Test Connection" type="object" class="btn-primary" help="Test the current credentials without saving"/>
+                        <button name="action_reset_credentials" string="Reset All Credentials" type="object" class="btn-secondary" help="Delete all saved credentials (sandbox and production)"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_title">
+                            <h1>Authorize.Net Payment Settings</h1>
+                        </div>
+                        
+                        <div class="alert alert-info" role="alert">
+                            <strong>ℹ️ How to Use This Form:</strong>
+                            <ul>
+                                <li>Select the <strong>Environment</strong> (Sandbox or Production)</li>
+                                <li>Enter your credentials for that environment</li>
+                                <li>Click <strong>Save</strong> button at the bottom to save your changes</li>
+                                <li>Click <strong>Test Connection</strong> to verify credentials work</li>
+                                <li>Click <strong>Reset All Credentials</strong> to delete all saved credentials</li>
+                            </ul>
+                        </div>
+                        
+                        <!-- Environment Selection -->
+                        <group>
+                            <group string="Environment Selection">
+                                <field name="environment" widget="radio" 
+                                       options="{'horizontal': true}"/>
+                            </group>
+                        </group>
+                        
+                        <!-- Sandbox Credentials -->
+                        <group string="🔧 Sandbox Credentials (For Testing)" 
+                               invisible="environment == 'production'">
+                            <field name="sandbox_api_login_id" password="True"/>
+                            <field name="sandbox_transaction_key" password="True"/>
+                        </group>
+                        
+                        <!-- Production Credentials -->
+                        <group string="💰 Production Credentials (For Live Payments)" 
+                               invisible="environment == 'sandbox'">
+                            <field name="production_api_login_id" password="True"/>
+                            <field name="production_transaction_key" password="True"/>
+                        </group>
+                        
+                        <group>
+                            <group string="Payment Processing">
+                                <field name="auto_create_payment"/>
+                                <field name="payment_journal_id"/>
+                            </group>
+                            <group string="Logging">
+                                <field name="enable_logging"/>
+                            </group>
+                        </group>
+                        
+                        <div class="alert alert-success" role="alert" invisible="environment == 'production'">
+                            <strong>✅ SANDBOX MODE ACTIVE - Testing Environment</strong>
+                            <p>You are currently configured for <strong>testing mode</strong>. No real money will be processed.</p>
+                            
+                            <strong>📋 Setup Instructions:</strong>
+                            <ol>
+                                <li>Enter your <strong>Authorize.Net Sandbox API credentials</strong> above</li>
+                                <li>Click <strong>Test Connection</strong> to verify your credentials work</li>
+                                <li>If the test succeeds, you're ready to process test payments!</li>
+                            </ol>
+                            
+                            <strong>🧪 Test Cards:</strong>
+                            <ul>
+                                <li>Visa: 4111111111111111</li>
+                                <li>Mastercard: 5555555555554444</li>
+                                <li>American Express: 378282246310005</li>
+                                <li>Expiry: Any future date (e.g., 12/25)</li>
+                                <li>CVV: Any 3-digit number (e.g., 123)</li>
+                                <li>ZIP Code 12345 = Approve</li>
+                                <li>ZIP Code 46282 = Decline</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="alert alert-warning" role="alert" invisible="environment == 'sandbox'">
+                            <strong>⚠️ PRODUCTION MODE ACTIVE - Live Payments</strong>
+                            <ul>
+                                <li><strong>CAUTION:</strong> You are now configured for PRODUCTION mode</li>
+                                <li>Real payments with real money will be processed!</li>
+                                <li>Make sure you have a valid Authorize.Net merchant account</li>
+                                <li>Use your PRODUCTION API credentials (not sandbox credentials)</li>
+                                <li>Test thoroughly before processing customer payments</li>
+                            </ul>
+                            
+                            <strong>📋 Setup Instructions for Production:</strong>
+                            <ol>
+                                <li>Uncheck "Use Sandbox" checkbox above</li>
+                                <li>Enter your <strong>Authorize.Net Production API credentials</strong></li>
+                                <li>Click <strong>Test Connection</strong> to verify (will use production API)</li>
+                                <li>⚠️ Test with a very small amount first ($0.01)</li>
+                            </ol>
+                        </div>
+                        
+                        <div class="alert alert-info" role="alert">
+                            <strong>💡 How to Use:</strong>
+                            <ol>
+                                <li>Select your environment at the top (Sandbox or Production)</li>
+                                <li>Enter the appropriate credentials for that environment</li>
+                                <li>Click <strong>Test Connection</strong> to verify credentials work</li>
+                                <li>Once testing is complete, switch to Production for live payments</li>
+                            </ol>
+                            <p><strong>Note:</strong> You can configure both sandbox and production credentials separately. Switch between them anytime!</p>
+                        </div>
+                        
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <!-- Settings Action -->
+        <record id="action_payment_authorize_net_settings" model="ir.actions.act_window">
+            <field name="name">Authorize.Net Settings</field>
+            <field name="res_model">payment.authorize.net.settings</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+        </record>
+
+        <!-- Add to Accounting Settings -->
+        <record id="menu_payment_authorize_net_settings" model="ir.ui.menu">
+            <field name="name">Authorize.Net Settings</field>
+            <field name="parent_id" ref="account.menu_account_config"/>
+            <field name="action" ref="action_payment_authorize_net_settings"/>
+            <field name="sequence">100</field>
+        </record>
+
+    </data>
+</odoo>

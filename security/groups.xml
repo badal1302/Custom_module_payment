@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        
+        <!-- Payment Authorize.Net User Group -->
+        <record id="group_payment_authorize_net_user" model="res.groups">
+            <field name="name">Authorize.Net Payment User</field>
+            <field name="category_id" ref="base.module_category_accounting"/>
+            <field name="comment">Can process payments through Authorize.Net</field>
+        </record>
+        
+        <!-- Payment Authorize.Net Manager Group -->
+        <record id="group_payment_authorize_net_manager" model="res.groups">
+            <field name="name">Authorize.Net Payment Manager</field>
+            <field name="category_id" ref="base.module_category_accounting"/>
+            <field name="implied_ids" eval="[(4, ref('group_payment_authorize_net_user'))]"/>
+            <field name="comment">Can manage Authorize.Net payment settings and view all transactions</field>
+        </record>
+        
+    </data>
+</odoo>

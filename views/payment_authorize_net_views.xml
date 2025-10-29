@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        
+        <!-- Payment Authorize.Net Tree View -->
+        <record id="view_payment_authorize_net_tree" model="ir.ui.view">
+            <field name="name">payment.authorize.net.tree</field>
+            <field name="model">payment.authorize.net</field>
+            <field name="arch" type="xml">
+                <list string="Authorize.Net Payments" decoration-success="transaction_status == 'approved'" decoration-danger="transaction_status == 'declined' or transaction_status == 'error'">
+                    <field name="name"/>
+                    <field name="partner_id"/>
+                    <field name="amount"/>
+                    <field name="currency_id" invisible="1"/>
+                    <field name="card_last_four"/>
+                    <field name="transaction_status"/>
+                    <field name="transaction_id"/>
+                    <field name="payment_id"/>
+                    <field name="create_date"/>
+                </list>
+            </field>
+        </record>
+
+        <!-- Payment Authorize.Net Form View -->
+        <record id="view_payment_authorize_net_form" model="ir.ui.view">
+            <field name="name">payment.authorize.net.form</field>
+            <field name="model">payment.authorize.net</field>
+            <field name="arch" type="xml">
+                <form string="Authorize.Net Payment">
+                    <header>
+                        <button name="action_retry_payment" string="Retry Payment" type="object" 
+                                class="btn-primary" invisible="transaction_status not in ['declined', 'error']"/>
+                        <button name="action_view_payment" string="View Odoo Payment" type="object" 
+                                class="btn-secondary" invisible="not payment_id"/>
+                        <field name="transaction_status" widget="statusbar" statusbar_visible="pending,approved,declined,error"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_button_box" name="button_box">
+                            <button name="action_view_payment" type="object" class="oe_stat_button" invisible="not payment_id">
+                                <field name="payment_id" widget="statinfo" string="Odoo Payment"/>
+                            </button>
+                        </div>
+                        
+                        <group>
+                            <group>
+                                <field name="name"/>
+                                <field name="partner_id"/>
+                                <field name="amount"/>
+                                <field name="currency_id"/>
+                                <field name="company_id"/>
+                            </group>
+                            <group>
+                                <field name="card_last_four"/>
+                                <field name="card_number_masked"/>
+                                <field name="expiry_month"/>
+                                <field name="expiry_year"/>
+                                <field name="transaction_id"/>
+                                <field name="response_code"/>
+                            </group>
+                        </group>
+                        
+                        <notebook>
+                            <page string="Transaction Details">
+                                <group>
+                                    <field name="response_message" widget="text"/>
+                                </group>
+                            </page>
+                            <page string="Timestamps">
+                                <group>
+                                    <field name="create_date"/>
+                                    <field name="processed_date"/>
+                                </group>
+                            </page>
+                        </notebook>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <!-- Payment Authorize.Net Search View -->
+        <record id="view_payment_authorize_net_search" model="ir.ui.view">
+            <field name="name">payment.authorize.net.search</field>
+            <field name="model">payment.authorize.net</field>
+            <field name="arch" type="xml">
+                <search string="Search Payments">
+                    <field name="name"/>
+                    <field name="partner_id"/>
+                    <field name="transaction_id"/>
+                    <field name="card_last_four"/>
+                    <separator/>
+                    <filter string="Approved" name="approved" domain="[('transaction_status', '=', 'approved')]"/>
+                    <filter string="Declined" name="declined" domain="[('transaction_status', '=', 'declined')]"/>
+                    <filter string="Error" name="error" domain="[('transaction_status', '=', 'error')]"/>
+                    <filter string="Pending" name="pending" domain="[('transaction_status', '=', 'pending')]"/>
+                    <separator/>
+                    <filter string="Today" name="today" domain="[('create_date', '>=', datetime.datetime.combine(context_today(), datetime.time(0,0,0)))]"/>
+                    <filter string="This Week" name="this_week" domain="[('create_date', '>=', (context_today() - datetime.timedelta(days=context_today().weekday())).strftime('%Y-%m-%d'))]"/>
+                    <filter string="This Month" name="this_month" domain="[('create_date', '>=', context_today().strftime('%Y-%m-01'))]"/>
+                    <group expand="0" string="Group By">
+                        <filter string="Status" name="group_status" context="{'group_by': 'transaction_status'}"/>
+                        <filter string="Customer" name="group_partner" context="{'group_by': 'partner_id'}"/>
+                        <filter string="Date" name="group_date" context="{'group_by': 'create_date:day'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <!-- Payment Authorize.Net Action -->
+        <record id="action_payment_authorize_net" model="ir.actions.act_window">
+            <field name="name">Authorize.Net Payments</field>
+            <field name="res_model">payment.authorize.net</field>
+            <field name="view_mode">list,form</field>
+            <field name="search_view_id" ref="view_payment_authorize_net_search"/>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Create your first Authorize.Net payment!
+                </p>
+                <p>
+                    This module allows you to process credit card payments through Authorize.Net.
+                    Configure your API credentials in Settings first.
+                </p>
+            </field>
+        </record>
+
+        <!-- Menu Items - Simplified for Odoo 18 -->
+        <menuitem id="menu_payment_authorize_net_root" 
+                  name="Authorize.Net Payments" 
+                  parent="account.menu_finance" 
+                  sequence="100"/>
+        
+        <menuitem id="menu_payment_authorize_net_payments" 
+                  name="Payment Records" 
+                  parent="menu_payment_authorize_net_root" 
+                  action="action_payment_authorize_net" 
+                  sequence="10"/>
+        
+        <menuitem id="menu_payment_authorize_net_new_payment" 
+                  name="New Payment" 
+                  parent="menu_payment_authorize_net_root" 
+                  action="action_payment_authorize_net_wizard" 
+                  sequence="20"/>
+        
+        <!-- Direct menu item under Accounting -->
+        <menuitem id="menu_payment_authorize_net_direct" 
+                  name="Process Payment" 
+                  parent="account.menu_finance" 
+                  action="action_payment_authorize_net_wizard" 
+                  sequence="200"/>
+
+    </data>
+</odoo>

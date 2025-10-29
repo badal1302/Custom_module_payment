@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        
+        <!-- Payment Wizard Form View -->
+        <record id="view_payment_authorize_net_wizard_form" model="ir.ui.view">
+            <field name="name">payment.authorize.net.wizard.form</field>
+            <field name="model">payment.authorize.net.wizard</field>
+            <field name="arch" type="xml">
+                <form string="Process Authorize.Net Payment">
+                    <header>
+                        <button name="action_process_payment" string="Process Payment" type="object" class="btn-primary"/>
+                        <button name="action_reset_form" string="New Payment" type="object" class="btn-secondary"/>
+                        <button name="action_view_payment_record" string="View Payment Record" type="object" 
+                                class="btn-info" invisible="not payment_record_id"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_title">
+                            <h1>Process Credit Card Payment</h1>
+                        </div>
+                        
+                        <group>
+                            <group string="Customer Information">
+                                <field name="partner_id" options="{'no_create': True}"/>
+                                <field name="amount"/>
+                                <field name="currency_id"/>
+                                <field name="company_id" invisible="1"/>
+                            </group>
+                            <group string="Card Information">
+                                <field name="card_number" password="True" placeholder="Enter card number"/>
+                                <field name="expiry_month"/>
+                                <field name="expiry_year"/>
+                                <field name="cvv" password="True" placeholder="CVV"/>
+                                <field name="zip_code" placeholder="ZIP Code (use 46282 for decline testing)"/>
+                            </group>
+                        </group>
+                        
+                        <group string="Transaction Result" invisible="not transaction_result">
+                            <field name="transaction_result" widget="text" readonly="1"/>
+                        </group>
+                        
+                        <div class="alert alert-warning" role="alert">
+                            <strong>Security Notice:</strong>
+                            <ul>
+                                <li>Card information is encrypted and never stored permanently</li>
+                                <li>Only the last 4 digits are saved for reference</li>
+                                <li>All transactions are processed securely through Authorize.Net</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="alert alert-info" role="alert">
+                            <strong>Test Cards:</strong>
+                            <ul>
+                                <li>Visa: 4111111111111111</li>
+                                <li>Mastercard: 5555555555554444</li>
+                                <li>American Express: 378282246310005</li>
+                                <li>Use any future expiry date and any 3-digit CVV</li>
+                                <li><strong>ZIP Code 12345 = APPROVE</strong></li>
+                                <li><strong>ZIP Code 46282 = DECLINE</strong></li>
+                            </ul>
+                        </div>
+                        
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <!-- Payment Wizard Action -->
+        <record id="action_payment_authorize_net_wizard" model="ir.actions.act_window">
+            <field name="name">Process Payment</field>
+            <field name="res_model">payment.authorize.net.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+        </record>
+
+    </data>
+</odoo>
